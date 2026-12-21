@@ -12,7 +12,7 @@ import { plainRootScreens } from "./root-screens";
  */
 const modules = import.meta.glob<{ default: RootScreens }>(
   ["./root-screens/*.{ts,tsx}", "!./root-screens/*.test.{ts,tsx}"],
-  { eager: true }
+  { eager: true },
 );
 
 // What `RootScreens` holds: an unknown key is a screen under another name (or a typo), which would
@@ -45,7 +45,7 @@ const contributed = (): RootScreens => {
   // Two would leave the app's language to file order; an app module beside a capability's counts.
   if (entries.length > 1) {
     throw new Error(
-      `root-screens/ must hold one source module, found ${entries.map(([path]) => path.slice(2)).join(", ")}.`
+      `root-screens/ must hold one source module, found ${entries.map(([path]) => path.slice(2)).join(", ")}.`,
     );
   }
 
@@ -63,13 +63,11 @@ const contributed = (): RootScreens => {
     throw new TypeError(`${file} must default-export RootScreens.`);
   }
 
-  const unknown = Object.keys(module.default).find(
-    (key) => !Object.hasOwn(KEYS, key)
-  );
+  const unknown = Object.keys(module.default).find((key) => !Object.hasOwn(KEYS, key));
 
   if (unknown !== undefined) {
     throw new TypeError(
-      `${file} default-exports RootScreens with an unknown key, ${unknown}: update tanstack-start, or remove the key.`
+      `${file} default-exports RootScreens with an unknown key, ${unknown}: update tanstack-start, or remove the key.`,
     );
   }
 

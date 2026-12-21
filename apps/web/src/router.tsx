@@ -41,9 +41,7 @@ export const getRouter = () => {
     defaultNotFoundComponent: NotFound,
     Wrap: ({ children }) => (
       <QueryClientProvider client={queryClient}>
-        <RootScreensContext value={contributedRootScreens}>
-          {children}
-        </RootScreensContext>
+        <RootScreensContext value={contributedRootScreens}>{children}</RootScreensContext>
       </QueryClientProvider>
     ),
   });

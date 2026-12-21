@@ -40,7 +40,7 @@ export const resolveAppName = createIsomorphicFn()
   .server(() =>
     process.env.APP_NAME === undefined || process.env.APP_NAME === ""
       ? BUILT_APP_NAME
-      : displayAppName(process.env.APP_NAME)
+      : displayAppName(process.env.APP_NAME),
   )
   .client(() => BUILT_APP_NAME);
 

@@ -65,11 +65,7 @@ const PlainMissingChunk = ({ texts, onReload }: MissingChunkScreenProps) => (
   <div className="flex flex-col items-start gap-4 p-8">
     <h1 className="font-semibold">{texts.missingChunkTitle}</h1>
     <p>{texts.missingChunk}</p>
-    <button
-      type="button"
-      className="rounded-md border px-3 py-1.5 text-sm"
-      onClick={onReload}
-    >
+    <button type="button" className="rounded-md border px-3 py-1.5 text-sm" onClick={onReload}>
       {texts.reload}
     </button>
   </div>
@@ -97,11 +93,7 @@ const PlainError = ({ texts, message, onRetry }: ErrorScreenProps) => (
   <div className="flex flex-col items-start gap-2 p-8">
     <h1 className="font-semibold">{texts.errorTitle}</h1>
     <p>{texts.errorDescription}</p>
-    <button
-      type="button"
-      className="rounded-md border px-3 py-1.5 text-sm"
-      onClick={onRetry}
-    >
+    <button type="button" className="rounded-md border px-3 py-1.5 text-sm" onClick={onRetry}>
       {texts.retry}
     </button>
     <details>

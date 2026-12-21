@@ -11,7 +11,7 @@ import type { CacheRules } from "./query-cache";
  */
 const modules = import.meta.glob<{ default: CacheRules }>(
   ["./query-cache-rules/*.{ts,tsx}", "!./query-cache-rules/*.test.{ts,tsx}"],
-  { eager: true }
+  { eager: true },
 );
 
 const stem = (path: string): string =>
@@ -20,10 +20,7 @@ const stem = (path: string): string =>
 // A globbed module is unparsed input: its default export is only typed.
 const hasKeyArray = (rule: unknown): rule is { key: readonly unknown[] } =>
   // oxlint-disable-next-line anti-slop/no-runtime-typeof -- see above
-  typeof rule === "object" &&
-  rule !== null &&
-  "key" in rule &&
-  Array.isArray(rule.key);
+  typeof rule === "object" && rule !== null && "key" in rule && Array.isArray(rule.key);
 
 const isCacheRules = (value: unknown): value is CacheRules =>
   // oxlint-disable-next-line anti-slop/no-runtime-typeof -- see above
@@ -36,23 +33,17 @@ const isCacheRules = (value: unknown): value is CacheRules =>
   Array.isArray(value.rules) &&
   value.rules.every(hasKeyArray);
 
-export const contributedCacheRules: readonly CacheRules[] = Object.entries(
-  modules
-)
+export const contributedCacheRules: readonly CacheRules[] = Object.entries(modules)
   .toSorted(([left], [right]) => left.localeCompare(right))
   .map(([path, module]) => {
     const file = path.slice(2);
 
     if (!isCacheRules(module.default)) {
-      throw new TypeError(
-        `${file} must default-export CacheRules, every rule with a key array.`
-      );
+      throw new TypeError(`${file} must default-export CacheRules, every rule with a key array.`);
     }
 
     if (module.default.owner !== stem(path)) {
-      throw new TypeError(
-        `${file} must set owner to "${stem(path)}", its file name.`
-      );
+      throw new TypeError(`${file} must set owner to "${stem(path)}", its file name.`);
     }
 
     return module.default;

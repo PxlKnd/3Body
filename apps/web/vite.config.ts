@@ -46,16 +46,13 @@ const contributedPlugins = async (): Promise<Plugin[]> => {
   }
 
   const files = readdirSync(PLUGINS_DIR)
-    .filter(
-      (file) =>
-        /\.[cm]?[jt]s$/u.test(file) && !/\.(?:test|d)\.[cm]?[jt]s$/u.test(file)
-    )
+    .filter((file) => /\.[cm]?[jt]s$/u.test(file) && !/\.(?:test|d)\.[cm]?[jt]s$/u.test(file))
     .toSorted();
 
   const contributed = await Promise.all(
     files.map(async (file) => {
       const { module } = await runnerImport<{ default?: Plugin | Plugin[] }>(
-        `${PLUGINS_DIR}${file}`
+        `${PLUGINS_DIR}${file}`,
       );
 
       const plugins = [module.default ?? []].flat();
@@ -63,17 +60,15 @@ const contributedPlugins = async (): Promise<Plugin[]> => {
       // A file here that exports no plugin is a mistake, not an opt-out: Vite would drop it silently.
       if (
         plugins.length === 0 ||
-        plugins.some(
-          (plugin) => plugin.name === undefined || plugin.name === ""
-        )
+        plugins.some((plugin) => plugin.name === undefined || plugin.name === "")
       ) {
         throw new Error(
-          `vite-plugins/${file} must default-export a Vite plugin, or an array of them.`
+          `vite-plugins/${file} must default-export a Vite plugin, or an array of them.`,
         );
       }
 
       return plugins;
-    })
+    }),
   );
 
   return contributed.flat();
@@ -84,7 +79,7 @@ export default defineConfig(async ({ command, mode }) => ({
     // `src/app-name.ts` reads this, and falls back to a default name when it is empty. A variable
     // already in the environment (the web image's `APP_NAME` build arg) wins over the file.
     "import.meta.env.APP_NAME": JSON.stringify(
-      loadEnv(mode, WORKSPACE_ROOT, "APP_NAME").APP_NAME ?? ""
+      loadEnv(mode, WORKSPACE_ROOT, "APP_NAME").APP_NAME ?? "",
     ),
   },
   server: {

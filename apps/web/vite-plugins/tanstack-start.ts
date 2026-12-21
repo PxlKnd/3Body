@@ -11,9 +11,7 @@ const ROUTER = "@tanstack/react-router";
 const LOADER = "lazyRouteComponent";
 
 /** The template's loader, a drop-in for the router's (see `src/lazy-route.ts`). */
-const LAZY_ROUTE = fileURLToPath(
-  new URL("../src/lazy-route.ts", import.meta.url)
-);
+const LAZY_ROUTE = fileURLToPath(new URL("../src/lazy-route.ts", import.meta.url));
 
 /** The file routes, which the TanStack Start plugin turns into `src/routeTree.gen.ts`. */
 const ROUTES_DIR = fileURLToPath(new URL("../src/routes/", import.meta.url));
@@ -38,23 +36,18 @@ const nameOf = (node: ESTree.ModuleExportName): string =>
   node.type === "Literal" ? node.value : node.name;
 
 /** The local name `specifier` binds the router's loader to, if it imports the loader. */
-const loaderBinding = (
-  specifier: ESTree.ImportDeclarationSpecifier
-): string | undefined =>
+const loaderBinding = (specifier: ESTree.ImportDeclarationSpecifier): string | undefined =>
   specifier.type === "ImportSpecifier" && nameOf(specifier.imported) === LOADER
     ? specifier.local.name
     : undefined;
 
 const isRouterImport = (
-  node: ESTree.Statement | ESTree.Directive | ESTree.ModuleDeclaration
+  node: ESTree.Statement | ESTree.Directive | ESTree.ModuleDeclaration,
 ): node is ESTree.ImportDeclaration =>
   node.type === "ImportDeclaration" && node.source.value === ROUTER;
 
 /** `R.lazyRouteComponent` or `R["lazyRouteComponent"]`, for a namespace `R` in `namespaces`. */
-const readsLoader = (
-  member: ESTree.MemberExpression,
-  namespaces: Set<string>
-): boolean => {
+const readsLoader = (member: ESTree.MemberExpression, namespaces: Set<string>): boolean => {
   const { object, property } = member;
 
   if (object.type !== "Identifier" || !namespaces.has(object.name)) {
@@ -74,7 +67,7 @@ const unswappableUse = (program: ESTree.Program): string | undefined => {
     (node) =>
       node.type === "ExportNamedDeclaration" &&
       node.source?.value === ROUTER &&
-      node.specifiers.some((specifier) => nameOf(specifier.local) === LOADER)
+      node.specifiers.some((specifier) => nameOf(specifier.local) === LOADER),
   );
 
   if (reexports) {
@@ -86,10 +79,8 @@ const unswappableUse = (program: ESTree.Program): string | undefined => {
       .filter(isRouterImport)
       .flatMap((node) => node.specifiers)
       .flatMap((specifier) =>
-        specifier.type === "ImportNamespaceSpecifier"
-          ? [specifier.local.name]
-          : []
-      )
+        specifier.type === "ImportNamespaceSpecifier" ? [specifier.local.name] : [],
+      ),
   );
 
   let readThroughNamespace = false;
@@ -102,43 +93,29 @@ const unswappableUse = (program: ESTree.Program): string | undefined => {
     }).visit(program);
   }
 
-  return readThroughNamespace
-    ? `reads ${LOADER} through a namespace import`
-    : undefined;
+  return readThroughNamespace ? `reads ${LOADER} through a namespace import` : undefined;
 };
 
 /**
  * The router import `node` with its `lazyRouteComponent` specifiers moved to an import of
  * `src/lazy-route.ts`, under the same local names, on the same lines; `undefined` when it has none.
  */
-const swapLoaders = (
-  code: string,
-  node: ESTree.ImportDeclaration
-): string | undefined => {
-  const bindings = node.specifiers.flatMap(
-    (specifier) => loaderBinding(specifier) ?? []
-  );
+const swapLoaders = (code: string, node: ESTree.ImportDeclaration): string | undefined => {
+  const bindings = node.specifiers.flatMap((specifier) => loaderBinding(specifier) ?? []);
 
   if (bindings.length === 0) {
     return undefined;
   }
 
-  const source = ({ start, end }: ESTree.Span): string =>
-    code.slice(start, end);
+  const source = ({ start, end }: ESTree.Span): string => code.slice(start, end);
 
-  const kept = node.specifiers.filter(
-    (specifier) => loaderBinding(specifier) === undefined
-  );
+  const kept = node.specifiers.filter((specifier) => loaderBinding(specifier) === undefined);
 
-  const named = kept.filter(
-    (specifier) => specifier.type === "ImportSpecifier"
-  );
+  const named = kept.filter((specifier) => specifier.type === "ImportSpecifier");
 
   // A default or namespace clause comes before the braces.
   const clauses = [
-    ...kept
-      .filter((specifier) => specifier.type !== "ImportSpecifier")
-      .map(source),
+    ...kept.filter((specifier) => specifier.type !== "ImportSpecifier").map(source),
     ...(named.length === 0 ? [] : [`{ ${named.map(source).join(", ")} }`]),
   ];
 
@@ -178,7 +155,7 @@ const routeChunksThroughRouteError: Plugin = {
 
       if (unswappable !== undefined) {
         this.error(
-          `${id} ${unswappable}, so a page whose chunk is gone would not reach RouteError; import { ${LOADER} } from "@/lazy-route" instead.`
+          `${id} ${unswappable}, so a page whose chunk is gone would not reach RouteError; import { ${LOADER} } from "@/lazy-route" instead.`,
         );
       }
 

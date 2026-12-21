@@ -93,13 +93,8 @@ afterAll(async () => {
 });
 
 /** A route file as the plugin leaves it for the environment. */
-const transform = async (
-  environment: "client" | "ssr",
-  route: string
-): Promise<string> => {
-  await server?.environments[environment].transformRequest(
-    `/src/routes/${route}`
-  );
+const transform = async (environment: "client" | "ssr", route: string): Promise<string> => {
+  await server?.environments[environment].transformRequest(`/src/routes/${route}`);
 
   return swapped.get(`${environment} ${route}`) ?? "";
 };
@@ -112,10 +107,10 @@ const loaderSources = (code: string): string[] =>
       (specifier) =>
         specifier.type === "ImportSpecifier" &&
         specifier.imported.type === "Identifier" &&
-        specifier.imported.name === "lazyRouteComponent"
+        specifier.imported.name === "lazyRouteComponent",
     )
       ? [node.source.value]
-      : []
+      : [],
   );
 
 // The client gets the splitter's HMR form; the server, like a production build, the plain call.

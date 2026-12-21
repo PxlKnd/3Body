@@ -14,14 +14,10 @@ import { fileURLToPath } from "node:url";
 import { parseSync } from "vite-plus";
 import { z } from "zod";
 
-const SERVER_ENTRY = fileURLToPath(
-  new URL("../.output/server/index.mjs", import.meta.url)
-);
+const SERVER_ENTRY = fileURLToPath(new URL("../.output/server/index.mjs", import.meta.url));
 
 /** Written by the TanStack Start plugin, the build included. */
-const ROUTE_TREE = fileURLToPath(
-  new URL("../src/routeTree.gen.ts", import.meta.url)
-);
+const ROUTE_TREE = fileURLToPath(new URL("../src/routeTree.gen.ts", import.meta.url));
 
 /** The interface of the route tree that lists each path a link can lead to. */
 const LINKABLE_PATHS = "FileRoutesByTo";
@@ -54,10 +50,7 @@ const freePort = async (): Promise<number> => {
   return port;
 };
 
-const waitUntilServing = async (
-  origin: string,
-  deadline: number
-): Promise<void> => {
+const waitUntilServing = async (origin: string, deadline: number): Promise<void> => {
   try {
     await fetch(origin, {
       redirect: "manual",
@@ -67,7 +60,7 @@ const waitUntilServing = async (
     if (Date.now() > deadline) {
       throw new Error(
         `The built server did not answer on ${origin} within ${String(READY_TIMEOUT_MS / 1000)}s.`,
-        { cause: error }
+        { cause: error },
       );
     }
 
@@ -89,14 +82,11 @@ const pathOf = (href: string): string => {
  * too. A route tree without the interface fails the check rather than skipping those pages.
  */
 const routePaths = (): string[] => {
-  const { program, errors } = parseSync(
-    ROUTE_TREE,
-    readFileSync(ROUTE_TREE, "utf-8")
-  );
+  const { program, errors } = parseSync(ROUTE_TREE, readFileSync(ROUTE_TREE, "utf-8"));
 
   if (errors.length > 0) {
     throw new Error(
-      `${ROUTE_TREE} does not parse: ${errors.map(({ message }) => message).join("; ")}`
+      `${ROUTE_TREE} does not parse: ${errors.map(({ message }) => message).join("; ")}`,
     );
   }
 
@@ -105,7 +95,7 @@ const routePaths = (): string[] => {
     statement.declaration?.type === "TSInterfaceDeclaration" &&
     statement.declaration.id.name === LINKABLE_PATHS
       ? [statement.declaration.body.body]
-      : []
+      : [],
   );
 
   if (members.length === 0) {
@@ -120,8 +110,8 @@ const routePaths = (): string[] => {
         .flatMap((member) =>
           member.type === "TSPropertySignature" && member.key.type === "Literal"
             ? [member.key.value]
-            : []
-        )
+            : [],
+        ),
     );
 
   return paths.filter((path) => !path.includes("$"));
@@ -139,11 +129,7 @@ const onOrigin = (url: URL | null, origin: string): string[] => {
 };
 
 /** The pages on `origin` that `html` links to, resolved against the page's own URL. */
-const linksIn = async (
-  html: string,
-  base: string,
-  origin: string
-): Promise<string[]> => {
+const linksIn = async (html: string, base: string, origin: string): Promise<string[]> => {
   const links: string[] = [];
 
   await new HTMLRewriter()
@@ -151,9 +137,7 @@ const linksIn = async (
       element(anchor) {
         const href = anchor.getAttribute("href");
 
-        links.push(
-          ...onOrigin(href === null ? null : URL.parse(href, base), origin)
-        );
+        links.push(...onOrigin(href === null ? null : URL.parse(href, base), origin));
       },
     })
     .transform(new Response(html))
@@ -165,10 +149,7 @@ const linksIn = async (
 const fetchFailureSchema = z.object({ name: z.string(), message: z.string() });
 
 /** Why a page could not be fetched or read, in the report's words. */
-const reasonOf = ({
-  name,
-  message,
-}: z.infer<typeof fetchFailureSchema>): string =>
+const reasonOf = ({ name, message }: z.infer<typeof fetchFailureSchema>): string =>
   name === "TimeoutError"
     ? `did not answer within ${String(PAGE_TIMEOUT_MS / 1000)}s`
     : `could not be fetched: ${message}`;
@@ -178,10 +159,7 @@ const reasonOf = ({
  * `origin`, else the links in its HTML.
  */
 const inspect = async (href: string, origin: string, page: Response) => {
-  const failures =
-    page.status >= 500
-      ? [`${pathOf(href)} answered ${String(page.status)}`]
-      : [];
+  const failures = page.status >= 500 ? [`${pathOf(href)} answered ${String(page.status)}`] : [];
 
   const location = page.headers.get("location");
 
@@ -213,9 +191,7 @@ const visit = async (href: string, origin: string) => {
   } catch (error) {
     const failure = fetchFailureSchema.safeParse(error);
 
-    const reason = failure.success
-      ? reasonOf(failure.data)
-      : "could not be fetched";
+    const reason = failure.success ? reasonOf(failure.data) : "could not be fetched";
 
     return { failures: [`${pathOf(href)} ${reason}`], links: [] };
   }
@@ -228,11 +204,9 @@ const visit = async (href: string, origin: string) => {
 const crawl = async (
   hrefs: readonly string[],
   origin: string,
-  seen: Set<string>
+  seen: Set<string>,
 ): Promise<string[]> => {
-  const visits = await Promise.all(
-    hrefs.map(async (href) => await visit(href, origin))
-  );
+  const visits = await Promise.all(hrefs.map(async (href) => await visit(href, origin)));
 
   const unseen = [...new Set(visits.flatMap(({ links }) => links))]
     .filter((link) => !seen.has(link))
@@ -244,9 +218,7 @@ const crawl = async (
 
   const failures = visits.flatMap((result) => result.failures);
 
-  return unseen.length === 0
-    ? failures
-    : [...failures, ...(await crawl(unseen, origin, seen))];
+  return unseen.length === 0 ? failures : [...failures, ...(await crawl(unseen, origin, seen))];
 };
 
 const port = await freePort();
@@ -262,22 +234,18 @@ try {
   await waitUntilServing(origin, Date.now() + READY_TIMEOUT_MS);
 
   const seen = new Set(
-    ["/", ...routePaths(), NOT_FOUND_PATH].map(
-      (path) => new URL(path, origin).href
-    )
+    ["/", ...routePaths(), NOT_FOUND_PATH].map((path) => new URL(path, origin).href),
   );
 
   const failures = await crawl([...seen], origin, seen);
 
   if (seen.size >= MAX_PAGES) {
-    console.log(
-      `[smoke] stopped following links at ${String(MAX_PAGES)} pages`
-    );
+    console.log(`[smoke] stopped following links at ${String(MAX_PAGES)} pages`);
   }
 
   if (failures.length > 0) {
     console.error(
-      `[smoke] ${String(failures.length)} of ${String(seen.size)} pages failed to render:\n${failures.join("\n")}`
+      `[smoke] ${String(failures.length)} of ${String(seen.size)} pages failed to render:\n${failures.join("\n")}`,
     );
     process.exitCode = 1;
   } else {

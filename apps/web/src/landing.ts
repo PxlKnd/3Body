@@ -1,9 +1,5 @@
 import { resolvePath } from "@tanstack/react-router";
-import type {
-  AnyRouter,
-  StaticDataRouteOption,
-  TrailingSlashOption,
-} from "@tanstack/react-router";
+import type { AnyRouter, StaticDataRouteOption, TrailingSlashOption } from "@tanstack/react-router";
 
 declare module "@tanstack/react-router" {
   interface StaticDataRouteOption {
@@ -39,7 +35,7 @@ export interface LandingRoute {
  */
 export type LandingFallback = (
   routes: readonly LandingRoute[],
-  canLand: (route: LandingRoute) => boolean
+  canLand: (route: LandingRoute) => boolean,
 ) => LandingRoute | undefined;
 
 /**
@@ -51,8 +47,7 @@ interface RouterRoute extends LandingRoute {
   path: string | undefined;
 }
 
-const refuses = (route: LandingRoute): boolean =>
-  route.options.staticData?.landing === false;
+const refuses = (route: LandingRoute): boolean => route.options.staticData?.landing === false;
 
 /**
  * Whether a route has a URL of its own, one that opens it with no value to fill in: it has a path
@@ -68,18 +63,14 @@ const hasOwnUrl = (route: RouterRoute): boolean =>
  * its index route, `/cases` opening `/cases/`.
  */
 const landableIds = (routes: readonly RouterRoute[]): ReadonlySet<string> => {
-  const refusedPaths = new Set(
-    routes.flatMap((route) => (refuses(route) ? [route.fullPath] : []))
-  );
+  const refusedPaths = new Set(routes.flatMap((route) => (refuses(route) ? [route.fullPath] : [])));
 
   return new Set(
     routes.flatMap((route) =>
-      hasOwnUrl(route) &&
-      !refuses(route) &&
-      !refusedPaths.has(`${route.fullPath}/`)
+      hasOwnUrl(route) && !refuses(route) && !refusedPaths.has(`${route.fullPath}/`)
         ? [route.id]
-        : []
-    )
+        : [],
+    ),
   );
 };
 
@@ -91,7 +82,7 @@ const landableIds = (routes: readonly RouterRoute[]): ReadonlySet<string> => {
 const urlOf = (
   // Typed here because `AnyRouter` leaves `trailingSlash` as `any`.
   router: { options: { trailingSlash?: TrailingSlashOption } },
-  route: LandingRoute
+  route: LandingRoute,
 ): string => resolvePath("/", route.fullPath, router.options.trailingSlash);
 
 /**
@@ -109,7 +100,7 @@ const urlOf = (
  */
 export const landingPath = (
   router: AnyRouter,
-  fallbacks: readonly LandingFallback[] = []
+  fallbacks: readonly LandingFallback[] = [],
 ): string | undefined => {
   const routes = Object.values<RouterRoute>(router.routesById);
   const landable = landableIds(routes);
@@ -130,11 +121,7 @@ export const landingPath = (
       continue;
     }
 
-    if (
-      !best ||
-      rank > best.rank ||
-      (rank === best.rank && route.id < best.route.id)
-    ) {
+    if (!best || rank > best.rank || (rank === best.rank && route.id < best.route.id)) {
       best = { rank, route };
     }
   }

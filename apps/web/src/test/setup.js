@@ -60,8 +60,7 @@ for (const [name, value] of Object.entries(globals)) {
 // `{ signal }` (react-resizable-panels does, for its resize handles) fails jsdom's type check.
 // Bridge the signal instead: a jsdom signal that aborts when Bun's does.
 // oxlint-disable-next-line typescript/unbound-method -- always invoked with `.call(this, …)` below
-const { addEventListener: nativeAddEventListener } =
-  window.EventTarget.prototype;
+const { addEventListener: nativeAddEventListener } = window.EventTarget.prototype;
 
 /**
  * @this {EventTarget}
@@ -69,11 +68,7 @@ const { addEventListener: nativeAddEventListener } =
  * @param {EventListenerOrEventListenerObject | null} listener - The listener to register.
  * @param {boolean | AddEventListenerOptions} [options] - Capture flag or listener options.
  */
-window.EventTarget.prototype.addEventListener = function addEventListener(
-  type,
-  listener,
-  options
-) {
+window.EventTarget.prototype.addEventListener = function addEventListener(type, listener, options) {
   // `options` is a boolean (capture) or an options object; only the object form carries a signal.
   // Typed structurally: it may be Bun's signal, which is not a jsdom `AbortSignal`.
   /** @type {Pick<AbortSignal, "aborted" | "addEventListener"> | undefined} */
@@ -95,7 +90,7 @@ window.EventTarget.prototype.addEventListener = function addEventListener(
       () => {
         bridged.abort();
       },
-      { once: true }
+      { once: true },
     );
   }
 

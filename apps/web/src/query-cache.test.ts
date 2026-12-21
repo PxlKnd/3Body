@@ -2,25 +2,15 @@ import { describe, expect, test } from "bun:test";
 
 import type { QueryClient } from "@tanstack/react-query";
 
-import {
-  ANY,
-  createQueryCachePolicy,
-  createQueryClient,
-  HOUR,
-  MINUTE,
-} from "./query-cache";
+import { ANY, createQueryCachePolicy, createQueryClient, HOUR, MINUTE } from "./query-cache";
 import type { CacheRules } from "./query-cache";
 
-const capability = (
-  owner: string,
-  ...rules: CacheRules["rules"]
-): CacheRules => ({
+const capability = (owner: string, ...rules: CacheRules["rules"]): CacheRules => ({
   owner,
   rules,
 });
 
-const policy = (...sources: CacheRules[]) =>
-  createQueryCachePolicy(sources, { server: false });
+const policy = (...sources: CacheRules[]) => createQueryCachePolicy(sources, { server: false });
 
 const gcTimeOf = (client: QueryClient, key: readonly unknown[]) =>
   client.getQueryCache().build(client, { queryKey: key }).gcTime;
@@ -59,8 +49,8 @@ describe("staleTimeFor", () => {
       capability(
         "a",
         { key: ["access", ANY], staleTime: HOUR },
-        { key: ["access", ANY, "me"], staleTime: 5 }
-      )
+        { key: ["access", ANY, "me"], staleTime: 5 },
+      ),
     );
 
     expect(p.staleTimeFor(["access", "scope-1", "me"])).toBe(5);
@@ -82,29 +72,25 @@ describe("validation", () => {
     expect(() =>
       policy(
         capability("a", { key: ["x"], staleTime: 1 }),
-        capability("b", { key: ["x"], staleTime: 2 })
-      )
+        capability("b", { key: ["x"], staleTime: 2 }),
+      ),
     ).toThrow(/declared by a and by b/u);
   });
 
   test("gcTime is rejected on a key with ANY or exact", () => {
+    expect(() => policy(capability("a", { key: ["x", ANY], staleTime: 1, gcTime: 1 }))).toThrow(
+      /gcTime/u,
+    );
     expect(() =>
-      policy(capability("a", { key: ["x", ANY], staleTime: 1, gcTime: 1 }))
-    ).toThrow(/gcTime/u);
-    expect(() =>
-      policy(
-        capability("a", { key: ["x"], staleTime: 1, gcTime: 1, exact: true })
-      )
+      policy(capability("a", { key: ["x"], staleTime: 1, gcTime: 1, exact: true })),
     ).toThrow(/gcTime/u);
   });
 
   test("a staleTime that is not a number of milliseconds is rejected", () => {
-    expect(() =>
-      policy(capability("a", { key: ["x"], staleTime: -1 }))
-    ).toThrow(/staleTime/u);
-    expect(() =>
-      policy(capability("a", { key: ["x"], staleTime: Number.NaN }))
-    ).toThrow(/staleTime/u);
+    expect(() => policy(capability("a", { key: ["x"], staleTime: -1 }))).toThrow(/staleTime/u);
+    expect(() => policy(capability("a", { key: ["x"], staleTime: Number.NaN }))).toThrow(
+      /staleTime/u,
+    );
     // A globbed rule is unparsed input, so null can reach the policy despite the type.
     const unparsed = { key: ["x"], staleTime: 0 };
     Reflect.set(unparsed, "staleTime", null);
@@ -116,7 +102,7 @@ describe("gcTime", () => {
   const heavy = capability(
     "app",
     { key: ["transactions"], staleTime: MINUTE, gcTime: 10 * MINUTE },
-    { key: ["transactions", "summary"], staleTime: MINUTE, gcTime: 99 }
+    { key: ["transactions", "summary"], staleTime: MINUTE, gcTime: 99 },
   );
 
   test("the default is 24 h, a rule's value wins on its prefix, the most specific rule wins", () => {
@@ -137,7 +123,7 @@ describe("a real QueryClient", () => {
           staleTime: Number.POSITIVE_INFINITY,
         }),
       ],
-      { server: false }
+      { server: false },
     );
 
     const { calls, queryFn } = counted();

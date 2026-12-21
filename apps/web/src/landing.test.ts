@@ -1,17 +1,11 @@
 import { describe, expect, test } from "bun:test";
 
-import {
-  createRootRoute,
-  createRoute,
-  createRouter,
-} from "@tanstack/react-router";
+import { createRootRoute, createRoute, createRouter } from "@tanstack/react-router";
 
 import { landingPath } from "./landing";
 import type { LandingFallback } from "./landing";
 
-const routerWith = (
-  ...pages: { path: string; landing?: boolean | number }[]
-) => {
+const routerWith = (...pages: { path: string; landing?: boolean | number }[]) => {
   const rootRoute = createRootRoute();
 
   return createRouter({
@@ -21,8 +15,8 @@ const routerWith = (
           getParentRoute: () => rootRoute,
           path,
           staticData: { landing },
-        })
-      )
+        }),
+      ),
     ),
   });
 };
@@ -37,32 +31,22 @@ const routeAt =
 
 describe("landingPath", () => {
   test("is the route that declares staticData.landing", () => {
-    expect(
-      landingPath(routerWith({ path: "/a" }, { path: "/b", landing: true }))
-    ).toBe("/b");
+    expect(landingPath(routerWith({ path: "/a" }, { path: "/b", landing: true }))).toBe("/b");
   });
 
   test("ignores a route that declares it false", () => {
-    expect(
-      landingPath(routerWith({ path: "/a", landing: false }))
-    ).toBeUndefined();
+    expect(landingPath(routerWith({ path: "/a", landing: false }))).toBeUndefined();
   });
 
   test.each([
     ["a path param", "/a/$id"],
     ["an optional param", "/a/{-$lang}"],
     ["a splat", "/a/$"],
-  ])(
-    "skips a claim on a route with %s, which has no URL of its own",
-    (_, path) => {
-      const router = routerWith(
-        { path, landing: 10 },
-        { path: "/b", landing: true }
-      );
+  ])("skips a claim on a route with %s, which has no URL of its own", (_, path) => {
+    const router = routerWith({ path, landing: 10 }, { path: "/b", landing: true });
 
-      expect(landingPath(router)).toBe("/b");
-    }
-  );
+    expect(landingPath(router)).toBe("/b");
+  });
 });
 
 describe("landingPath's fallbacks", () => {
@@ -76,8 +60,6 @@ describe("landingPath's fallbacks", () => {
   test("answer in order, an undefined answer passing to the next", () => {
     const router = routerWith({ path: "/a" });
 
-    expect(
-      landingPath(router, [routeAt("/missing"), routeAt("/a"), lastRoute])
-    ).toBe("/a");
+    expect(landingPath(router, [routeAt("/missing"), routeAt("/a"), lastRoute])).toBe("/a");
   });
 });

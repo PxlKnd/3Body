@@ -19,7 +19,7 @@ import { RouteError, page } from "./route-error";
 // A page as the router renders it, its errors shown by `RouteError`.
 const renderPage = (
   component: AsyncRouteComponent<object>,
-  source: RootScreens = plainRootScreens
+  source: RootScreens = plainRootScreens,
 ) => {
   const router = createRouter({
     routeTree: createRootRoute({
@@ -34,15 +34,12 @@ const renderPage = (
   render(
     <RootScreensContext value={source}>
       <RouterProvider router={router} />
-    </RootScreensContext>
+    </RootScreensContext>,
   );
 };
 
 // A page whose `React.lazy` panel fails to load, as after a redeploy removed the panel's chunk.
-const renderPageFailingWith = (
-  fail: () => never,
-  source: RootScreens = plainRootScreens
-) => {
+const renderPageFailingWith = (fail: () => never, source: RootScreens = plainRootScreens) => {
   const Panel = lazy(async (): Promise<{ default: ComponentType }> => fail());
 
   renderPage(
@@ -51,13 +48,13 @@ const renderPageFailingWith = (
         <Panel />
       </Suspense>
     ),
-    source
+    source,
   );
 };
 
 const missingChunk = () =>
   new TypeError(
-    "Failed to fetch dynamically imported module: http://localhost/assets/panel-3f2a1c.js"
+    "Failed to fetch dynamically imported module: http://localhost/assets/panel-3f2a1c.js",
   );
 
 // A page whose own code is split out, as TanStack Start splits every route component, and whose
@@ -66,7 +63,7 @@ const renderPageWhoseCodeIsGone = () => {
   renderPage(
     lazyRouteComponent(async (): Promise<{ component: ComponentType }> => {
       throw missingChunk();
-    }, "component")
+    }, "component"),
   );
 };
 
@@ -76,7 +73,7 @@ const jsdomStorage = Object.getOwnPropertyDescriptor(window, "sessionStorage");
 const denyStorage = () => {
   throw new window.DOMException(
     "Failed to read the 'sessionStorage' property from 'Window': Access is denied for this document.",
-    "SecurityError"
+    "SecurityError",
   );
 };
 
@@ -104,9 +101,7 @@ const countReloads = () => {
   const report = console.error;
 
   spyOn(console, "error").mockImplementation((...args: unknown[]) => {
-    if (
-      args.some((arg) => String(arg).includes("Not implemented: navigation"))
-    ) {
+    if (args.some((arg) => String(arg).includes("Not implemented: navigation"))) {
       navigations += 1;
     } else {
       report(...args);
@@ -199,9 +194,7 @@ describe("RouteError", () => {
 
     await screen.findByText("Something went wrong");
     expect(screen.getByText("Details").tagName).toBe("SUMMARY");
-    expect(
-      screen.getByText("The API is down").closest("details")
-    ).not.toBeNull();
+    expect(screen.getByText("The API is down").closest("details")).not.toBeNull();
     expect(screen.queryByRole("button", { name: "Reload" })).toBeNull();
     expect(reload).not.toHaveBeenCalled();
   });
@@ -234,7 +227,7 @@ describe("RouteError", () => {
           missingChunk: "أعد التحميل للحصول على أحدث إصدار.",
           reload: "إعادة التحميل",
         }),
-      }
+      },
     );
 
     await screen.findByRole("button", { name: "إعادة التحميل" });
@@ -282,7 +275,7 @@ describe("RouteError", () => {
             {`↻ ${texts.reload}`}
           </button>
         ),
-      }
+      },
     );
 
     fireEvent.click(await screen.findByRole("button", { name: "↻ Reload" }));

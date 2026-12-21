@@ -13,10 +13,7 @@ export const WEB_APP_BACKGROUND = "#ffffff";
  * so it only accepts icons that travel inside it. The manifest route passes them in, so the root
  * route, which reads the constants above, does not ship them to the browser.
  */
-export const webAppManifest = (
-  appName: string,
-  icons: { icon192: string; icon512: string }
-) => ({
+export const webAppManifest = (appName: string, icons: { icon192: string; icon512: string }) => ({
   id: "/",
   name: appName,
   short_name: appName,

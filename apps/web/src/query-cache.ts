@@ -1,8 +1,4 @@
-import {
-  environmentManager,
-  hashKey,
-  QueryClient,
-} from "@tanstack/react-query";
+import { environmentManager, hashKey, QueryClient } from "@tanstack/react-query";
 import type { Query, QueryKey } from "@tanstack/react-query";
 
 /** Matches any one part of a query key (a scope, a viewer, an id). */
@@ -85,7 +81,7 @@ const validate = (owner: string, rule: CacheRule): void => {
 
   if (!isValidTime(rule.staleTime)) {
     throw new TypeError(
-      `${where} needs a staleTime of 0 or more (Infinity is fine, "static" is not).`
+      `${where} needs a staleTime of 0 or more (Infinity is fine, "static" is not).`,
     );
   }
 
@@ -101,23 +97,17 @@ const validate = (owner: string, rule: CacheRule): void => {
   // `undefined`, where `staleTime` compares hashes: only plain parts select the same queries in both.
   if (!rule.key.every(isPlainPart) || rule.exact === true) {
     throw new TypeError(
-      `${where} sets gcTime on a key with ANY, exact, or a part that is not a string, finite number or boolean: gcTime goes through setQueryDefaults, which matches plain prefixes only. Name the plain prefix instead.`
+      `${where} sets gcTime on a key with ANY, exact, or a part that is not a string, finite number or boolean: gcTime goes through setQueryDefaults, which matches plain prefixes only. Name the plain prefix instead.`,
     );
   }
 };
 
 const matches = (rule: CacheRule, key: QueryKey): boolean => {
-  if (
-    rule.exact === true
-      ? key.length !== rule.key.length
-      : key.length < rule.key.length
-  ) {
+  if (rule.exact === true ? key.length !== rule.key.length : key.length < rule.key.length) {
     return false;
   }
 
-  return rule.key.every(
-    (part, index) => isAny(part) || hashKey([part]) === hashKey([key[index]])
-  );
+  return rule.key.every((part, index) => isAny(part) || hashKey([part]) === hashKey([key[index]]));
 };
 
 const candidate = (owner: string, rule: CacheRule): Candidate => ({
@@ -152,9 +142,7 @@ const overlaps = (left: CacheRule, right: CacheRule): boolean =>
   left.key.length === right.key.length &&
   left.key.every(
     (part, index) =>
-      isAny(part) ||
-      isAny(right.key[index]) ||
-      hashKey([part]) === hashKey([right.key[index]])
+      isAny(part) || isAny(right.key[index]) || hashKey([part]) === hashKey([right.key[index]]),
   );
 
 /** Two rules of equal specificity that can match one key leave the winner to chance. */
@@ -163,7 +151,7 @@ const assertUnambiguous = (candidates: readonly Candidate[]): void => {
     for (const right of candidates.slice(index + 1)) {
       if (sameSpecificity(left, right) && overlaps(left.rule, right.rule)) {
         throw new Error(
-          `query-cache-rules: ${describe(left.rule.key)} (${left.owner}) and ${describe(right.rule.key)} (${right.owner}) can match the same key with equal specificity. Make one of them longer or more specific.`
+          `query-cache-rules: ${describe(left.rule.key)} (${left.owner}) and ${describe(right.rule.key)} (${right.owner}) can match the same key with equal specificity. Make one of them longer or more specific.`,
         );
       }
     }
@@ -184,7 +172,7 @@ const assertUnique = (sources: readonly CacheRules[]): void => {
 
       if (first !== undefined) {
         throw new Error(
-          `query-cache-rules: ${describe(rule.key)} is declared by ${first} and by ${owner}.`
+          `query-cache-rules: ${describe(rule.key)} is declared by ${first} and by ${owner}.`,
         );
       }
 
@@ -205,7 +193,7 @@ export interface QueryCachePolicy {
 
 export const createQueryCachePolicy = (
   sources: readonly CacheRules[],
-  options: CachePolicyOptions = {}
+  options: CachePolicyOptions = {},
 ): QueryCachePolicy => {
   const {
     defaultStaleTime = DEFAULT_STALE_TIME,
@@ -228,12 +216,9 @@ export const createQueryCachePolicy = (
   assertUnambiguous(candidates);
 
   const staleTimeFor = (key: QueryKey): number =>
-    candidates.find(({ rule }) => matches(rule, key))?.rule.staleTime ??
-    defaultStaleTime;
+    candidates.find(({ rule }) => matches(rule, key))?.rule.staleTime ?? defaultStaleTime;
 
-  const gcRules = candidates
-    .filter(({ rule }) => rule.gcTime !== undefined)
-    .toReversed();
+  const gcRules = candidates.filter(({ rule }) => rule.gcTime !== undefined).toReversed();
 
   return {
     staleTimeFor,
@@ -258,7 +243,7 @@ export const createQueryCachePolicy = (
  * still wins over a rule. */
 export const createQueryClient = (
   sources: readonly CacheRules[],
-  options: CachePolicyOptions = {}
+  options: CachePolicyOptions = {},
 ): QueryClient => {
   const policy = createQueryCachePolicy(sources, options);
 

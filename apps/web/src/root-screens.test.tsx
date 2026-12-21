@@ -40,9 +40,7 @@ const FRENCH: RootTexts = {
   ),
 };
 
-const french = (
-  screens: Partial<RootScreens> = {}
-): RootScreens & { asked: string[] } => {
+const french = (screens: Partial<RootScreens> = {}): RootScreens & { asked: string[] } => {
   const asked: string[] = [];
 
   return {
@@ -70,7 +68,7 @@ const home = (): RouteComponent => {
 const renderRoot = (
   component: RouteComponent,
   source: RootScreens,
-  context?: { locale: string }
+  context?: { locale: string },
 ) => {
   const router = createRouter({
     routeTree: createRootRoute({

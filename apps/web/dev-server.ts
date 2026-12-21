@@ -45,7 +45,7 @@ const SETTLE_MS = 300;
  */
 const vendoredPackageDirs = (appRoot: string): string[] => {
   const manifest = manifestSchema.parse(
-    JSON.parse(readFileSync(path.join(appRoot, "package.json"), "utf-8"))
+    JSON.parse(readFileSync(path.join(appRoot, "package.json"), "utf-8")),
   );
 
   return Object.entries({
@@ -56,21 +56,18 @@ const vendoredPackageDirs = (appRoot: string): string[] => {
     .map(([name]) => path.join(appRoot, "node_modules", name));
 };
 
-const isOwnFile = (file: string): boolean =>
-  !file.split(path.sep).includes("node_modules");
+const isOwnFile = (file: string): boolean => !file.split(path.sep).includes("node_modules");
 
 const filesUnder = (dir: string): string[] =>
-  unlessVanished(() => readdirSync(dir, { withFileTypes: true }), []).flatMap(
-    (entry) => {
-      const entryPath = path.join(dir, entry.name);
+  unlessVanished(() => readdirSync(dir, { withFileTypes: true }), []).flatMap((entry) => {
+    const entryPath = path.join(dir, entry.name);
 
-      if (entry.isDirectory()) {
-        return entry.name === "node_modules" ? [] : filesUnder(entryPath);
-      }
-
-      return entry.isFile() ? [entryPath] : [];
+    if (entry.isDirectory()) {
+      return entry.name === "node_modules" ? [] : filesUnder(entryPath);
     }
-  );
+
+    return entry.isFile() ? [entryPath] : [];
+  });
 
 /** Changes whenever a file of one of `dirs` is added, removed or rewritten. */
 const fingerprint = (dirs: readonly string[]): string => {
@@ -119,7 +116,7 @@ export const devServerFollowsInstalls = ({
         pending = setTimeout(() => {
           server.config.logger.info(
             `${path.relative(appRoot, changed)} changed, restarting the server`,
-            { timestamp: true }
+            { timestamp: true },
           );
           void server.restart();
         }, SETTLE_MS);
@@ -133,7 +130,7 @@ export const devServerFollowsInstalls = ({
                 restart(dir);
               }
             }),
-          undefined
+          undefined,
         );
 
         watcher?.on("error", () => {

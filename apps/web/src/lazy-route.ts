@@ -3,9 +3,7 @@ import { createElement, use } from "react";
 import type { ComponentType } from "react";
 
 /** How an import of a route component settled: the component, or why it could not load. */
-type Imported<TProps> =
-  | { component: ComponentType<TProps> }
-  | { error: unknown };
+type Imported<TProps> = { component: ComponentType<TProps> } | { error: unknown };
 
 /**
  * Loads a code-split route component as `@tanstack/react-router`'s `lazyRouteComponent` does,
@@ -19,7 +17,7 @@ type Imported<TProps> =
  */
 export const lazyRouteComponent = <TProps extends object, TKey extends string>(
   importer: () => Promise<Record<TKey, ComponentType<TProps>>>,
-  exportName: TKey
+  exportName: TKey,
 ): AsyncRouteComponent<TProps> => {
   // The latest import, shared by every render and preload until it fails.
   let importing: Promise<Imported<TProps>> | undefined;
