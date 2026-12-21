@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 2,
+  "kind": "app",
+  "name": "github__PxlKnd__3Body",
+  "deployment": {
+    "organizationId": "dab858a2-f3e2-48d8-bd74-8f6b2dc74c6f",
+    "workspaceId": "3a57a42f-7d15-4437-92ad-492889a999ba"
+  },
+  "modules": [
+    {
+      "type": "app",
+      "name": "web",
+      "path": "apps/web",
+      "routes": [
+        {
+          "path": "/"
+        }
+      ],
+      "port": 3001,
+      "serve": "static",
+      "runtime": "node",
+      "build": {
+        "context": ".",
+        "dockerfile": "deploy/docker/Dockerfile.web",
+        "target": "runtime"
+      },
+      "dev": {
+        "startCommand": "bun run dev"
+      },
+      "deploy": {
+        "startCommand": "node .output/server/index.mjs"
+      }
+    }
+  ]
+}
