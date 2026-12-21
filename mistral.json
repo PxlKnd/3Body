@@ -4,7 +4,8 @@
   "name": "github__PxlKnd__3Body",
   "deployment": {
     "organizationId": "dab858a2-f3e2-48d8-bd74-8f6b2dc74c6f",
-    "workspaceId": "3a57a42f-7d15-4437-92ad-492889a999ba"
+    "workspaceId": "3a57a42f-7d15-4437-92ad-492889a999ba",
+    "appId": "01a29a37-ec47-7143-9378-0dd0a8c82cc1"
   },
   "modules": [
     {
